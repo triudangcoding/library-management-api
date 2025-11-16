@@ -13,7 +13,40 @@ export class UserService implements OnModuleInit {
   constructor(private prisma: PrismaService) {}
 
   async onModuleInit() {
+    await this.createDefaultBranch();
     await this.createDefaultSuperAdmin();
+  }
+
+  async createDefaultBranch() {
+    try {
+      // Kiểm tra xem đã có branch chưa
+      const existingBranch = await this.prisma.branch.findFirst({
+        where: {
+          name: 'Chi nhánh Trung tâm',
+        },
+      });
+
+      if (existingBranch) {
+        this.logger.log('Branch mặc định đã tồn tại, bỏ qua việc tạo mới');
+        return existingBranch;
+      }
+
+      // Tạo branch mặc định
+      const defaultBranch = await this.prisma.branch.create({
+        data: {
+          name: 'Chi nhánh Trung tâm',
+        },
+      });
+
+      this.logger.log(`✅ Đã tạo branch mặc định:`);
+      this.logger.log(`   ID: ${defaultBranch.id}`);
+      this.logger.log(`   Tên: ${defaultBranch.name}`);
+      
+      return defaultBranch;
+    } catch (error) {
+      this.logger.error('Lỗi khi tạo branch mặc định:', error);
+      throw error;
+    }
   }
 
   async createDefaultSuperAdmin() {
@@ -30,7 +63,7 @@ export class UserService implements OnModuleInit {
         return;
       }
 
-      // Tạo branch mặc định nếu chưa có
+      // Đảm bảo có branch mặc định
       let defaultBranch = await this.prisma.branch.findFirst({
         where: {
           name: 'Chi nhánh Trung tâm',
@@ -38,12 +71,7 @@ export class UserService implements OnModuleInit {
       });
 
       if (!defaultBranch) {
-        defaultBranch = await this.prisma.branch.create({
-          data: {
-            name: 'Chi nhánh Trung tâm',
-          },
-        });
-        this.logger.log(`Đã tạo branch mặc định: ${defaultBranch.id}`);
+        defaultBranch = await this.createDefaultBranch();
       }
 
       // Hash password mặc định
@@ -64,6 +92,7 @@ export class UserService implements OnModuleInit {
       this.logger.log(`   Username: admin`);
       this.logger.log(`   Email: admin@library.com`);
       this.logger.log(`   Password: admin123`);
+      this.logger.log(`   Role: ADMIN`);
       this.logger.log(`   Branch ID: ${defaultBranch.id}`);
       this.logger.warn(`⚠️  VUI LÒNG ĐỔI MẬT KHẨU SAU KHI ĐĂNG NHẬP!`);
     } catch (error) {
