@@ -1,4 +1,4 @@
-import { Injectable, ForbiddenException, OnModuleInit, Logger } from '@nestjs/common';
+import { Injectable, ForbiddenException, OnModuleInit, Logger, UnauthorizedException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -133,6 +133,31 @@ export class UserService implements OnModuleInit {
       pagination.page,
       pagination.limit,
     );
+  }
+
+  async getMeFromToken(userFromToken: any) {
+    // Lấy thông tin branch nếu có branchId
+    let branch: { id: string; name: string } | null = null;
+    if (userFromToken.branchId) {
+      branch = await this.prisma.branch.findUnique({
+        where: { id: userFromToken.branchId },
+        select: {
+          id: true,
+          name: true,
+        },
+      });
+    }
+
+    return {
+      id: userFromToken.id,
+      username: userFromToken.username,
+      email: userFromToken.email,
+      role: userFromToken.role,
+      branchId: userFromToken.branchId,
+      branch: branch,
+      createdAt: userFromToken.createdAt,
+      updatedAt: userFromToken.updatedAt,
+    };
   }
 
   async findOne(id: string, branchId?: string, currentUserRole?: UserRole) {

@@ -9,6 +9,7 @@ import {
   Query,
   UseGuards,
   Request,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -29,6 +30,14 @@ export class UserController {
   create(@Body() createUserDto: CreateUserDto, @Request() req: any) {
     const currentUserRole = req.user?.role;
     return this.userService.create(createUserDto, currentUserRole);
+  }
+
+  @Get('me')
+  async getMe(@Request() req: any) {
+    if (!req.user) {
+      throw new UnauthorizedException('Không tìm thấy thông tin user');
+    }
+    return this.userService.getMeFromToken(req.user);
   }
 
   @Get()

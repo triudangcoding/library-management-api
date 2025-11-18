@@ -30,13 +30,13 @@ export class BranchController {
   }
 
   @Get()
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF, UserRole.READER)
+  @Roles(UserRole.ADMIN)
   findAll(@Query() pagination: PaginationDto) {
     return this.branchService.findAll(pagination);
   }
 
   @Get(':id')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF, UserRole.READER)
+  @Roles(UserRole.ADMIN)
   findOne(@Param('id') id: string) {
     return this.branchService.findOne(id);
   }
