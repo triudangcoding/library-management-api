@@ -9,6 +9,7 @@ import {
   Query,
   UseGuards,
   Request,
+  Headers,
 } from '@nestjs/common';
 import { BookService } from './book.service';
 import { CreateBookDto } from './dto/create-book.dto';
@@ -36,6 +37,16 @@ export class BookController {
     const branchId = req.user?.branchId;
     const currentUserRole = req.user?.role;
     return this.bookService.findAll(pagination, branchId, currentUserRole);
+  }
+
+  @Get('branch/:branchId')
+  @Roles(UserRole.ADMIN)
+  findAllByBranch(
+    @Param('branchId') branchId: string,
+    @Query() pagination: PaginationDto,
+    @Headers('authorization') authorization: string,
+  ) {
+    return this.bookService.findAllByBranch(branchId, pagination, authorization);
   }
 
   @Get(':id')
